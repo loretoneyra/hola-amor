@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preguntita 🙋‍♀️</title>
+  <style>
+    :root { --radius: 16px; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji"; margin: 0; background: #0f172a; color: #e2e8f0; display: grid; min-height: 100dvh; place-items: center; }
+    .card { width: min(640px, 92vw); background: #111827; border: 1px solid #1f2937; border-radius: var(--radius); padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+    h1 { margin: 0 0 12px; font-size: clamp(22px, 3.4vw, 30px); letter-spacing: .3px; }
+    p.desc { margin: 0 0 20px; color: #9ca3af; }
+    label { display: block; font-weight: 600; margin: 12px 0 6px; }
+    input[type="text"] { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid #374151; background:#0b1220; color:#e5e7eb; outline: none; }
+    input[type="text"]:focus { border-color: #60a5fa; box-shadow: 0 0 0 4px rgba(96,165,250,.2); }
+    button { margin-top: 14px; padding: 10px 14px; border-radius: 12px; border: 1px solid #1f2937; background: #2563eb; color: white; font-weight: 600; cursor: pointer; }
+    button:hover { filter: brightness(1.1); }
+    .result { margin-top: 18px; padding: 12px; border-radius: 12px; background: #0b1220; border: 1px solid #1f2937; display: none; }
+    .hint { font-size: 12px; color:#9ca3af; margin-top:6px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="titulo">
+    <h1 id="titulo">Pequeña app que te hace una pregunta</h1>
+    <p class="desc">Ejemplo mínimo en HTML + JavaScript. Edita la pregunta y procesa la respuesta sin recargar la página.</p>
+
+    <!-- Configura aquí tu pregunta por defecto -->
+    <form id="question-form" autocomplete="off">
+      <label for="question">Pregunta a mostrar</label>
+      <input id="question" name="question" type="text" value="¿Cómo te llamas?" required />
+      <span class="hint">Tip: cambia el texto y prueba 👇</span>
+
+      <label for="answer" style="margin-top:16px">Tu respuesta</label>
+      <div class="row">
+        <input id="answer" name="answer" type="text" placeholder="Escribe aquí…" required />
+        <button type="submit">Responder</button>
+      </div>
+
+      <output id="out" class="result" role="status" aria-live="polite"></output>
+    </form>
+
+    <p class="hint">¿Prefieres <code>prompt()</code> en una sola línea? Abre la consola y pega: <code>alert("Hola, " + (prompt("¿Cómo te llamas?") || "misteriosa"))</code></p>
+  </main>
+
+  <script>
+    const form = document.querySelector('#question-form');
+    const questionInput = document.querySelector('#question');
+    const answerInput = document.querySelector('#answer');
+    const out = document.querySelector('#out');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); // evita recargar la página
+
+      const q = questionInput.value.trim();
+      const a = answerInput.value.trim();
+
+      if (!q || !a) {
+        out.textContent = 'Porfa, completa ambos campos.';
+        out.style.display = 'block';
+        return;
+      }
+
+      // Aquí decides qué hacer con la respuesta. Ejemplos:
+      // 1) Mostrar un mensaje personalizado
+      // 2) Guardar la respuesta en localStorage
+      // 3) Enviar la respuesta a un servidor (fetch)
+
+      out.innerHTML = `
+        <strong>Pregunta:</strong> ${q}<br>
+        <strong>Tu respuesta:</strong> ${a}
+      `;
+      out.style.display = 'block';
+
+      // Guarda la última respuesta (opcional)
+      try {
+        localStorage.setItem('ultimaPregunta', q);
+        localStorage.setItem('ultimaRespuesta', a);
+      } catch (err) { /* ignorar si está deshabilitado */ }
+
+      // Resetea la caja de respuesta para seguir jugando
+      answerInput.value = '';
+      answerInput.focus();
+    });
+
+    // Restaura desde localStorage si existe
+    try {
+      const prevQ = localStorage.getItem('ultimaPregunta');
+      const prevA = localStorage.getItem('ultimaRespuesta');
+      if (prevQ && prevA) {
+        out.innerHTML = `<em>Última interacción guardada:</em><br><strong>Pregunta:</strong> ${prevQ}<br><strong>Respuesta:</strong> ${prevA}`;
+        out.style.display = 'block';
+      }
+    } catch (err) { /* ignorar */ }
+  </script>
+</body>
+</html>
